@@ -464,18 +464,61 @@ shareBlock.hidden = false;
 
 const analyticsId = 'G-DPGW1NK2TL';
 const consentKey = 'analytics-consent';
+const consentDateKey = 'analytics-consent-date';
+// Ask again after a year so the choice never goes stale.
+const consentMaxAgeMs = 365 * 24 * 60 * 60 * 1000;
 const consentBanner = document.querySelector('.consent-banner');
+const consentStatus = consentBanner.querySelector('.consent-status');
+const consentAccept = consentBanner.querySelector('.consent-accept');
+const consentDecline = consentBanner.querySelector('.consent-decline');
 const cookieSettings = document.querySelector('.cookie-settings');
 
-const readConsent = () => {
-  try {
-    return localStorage.getItem(consentKey);
-  } catch {
-    return null;
+const storage = {
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Storage can be unavailable in private browsing; the choice then lasts for this page view only.
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Ignore: nothing stored.
+    }
   }
 };
 
+const readConsent = () => {
+  const choice = storage.get(consentKey);
+  if (choice !== 'granted' && choice !== 'denied') return null;
+  const savedAt = Number(storage.get(consentDateKey));
+  if (!savedAt) {
+    // Choice saved before dates were stored: keep it and start the clock now.
+    storage.set(consentDateKey, String(Date.now()));
+    return choice;
+  }
+  if (Date.now() - savedAt > consentMaxAgeMs) {
+    storage.remove(consentKey);
+    storage.remove(consentDateKey);
+    return null;
+  }
+  return choice;
+};
+
+let currentConsent = readConsent();
+let reopenedFromSettings = false;
+
 const loadAnalytics = () => {
+  window[`ga-disable-${analyticsId}`] = false;
   if (window.gtag) return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() {
@@ -490,20 +533,46 @@ const loadAnalytics = () => {
 };
 
 const clearAnalyticsCookies = () => {
+  const host = window.location.hostname;
+  const domains = ['', host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`];
   document.cookie.split(';').map(cookie => cookie.split('=')[0].trim()).filter(name => name.startsWith('_ga')).forEach(name => {
-    document.cookie = `${name}=; Max-Age=0; path=/; domain=${window.location.hostname}`;
-    document.cookie = `${name}=; Max-Age=0; path=/`;
+    domains.forEach(domain => {
+      document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ''}`;
+    });
   });
 };
 
-const setConsent = choice => {
-  try {
-    localStorage.setItem(consentKey, choice);
-  } catch {
-    // Storage can be unavailable in private browsing; the choice then lasts for this page view only.
+const showBanner = () => {
+  consentBanner.hidden = false;
+  cookieSettings.hidden = true;
+  if (currentConsent) {
+    consentStatus.textContent = currentConsent === 'granted'
+      ? 'Current choice: cookies allowed.'
+      : 'Current choice: cookies declined.';
+    consentStatus.hidden = false;
+  } else {
+    consentStatus.hidden = true;
   }
+  consentAccept.setAttribute('aria-pressed', String(currentConsent === 'granted'));
+  consentDecline.setAttribute('aria-pressed', String(currentConsent === 'denied'));
+  requestAnimationFrame(() => consentBanner.classList.add('is-visible'));
+};
+
+const hideBanner = () => {
+  consentBanner.classList.remove('is-visible');
   consentBanner.hidden = true;
   cookieSettings.hidden = false;
+  if (reopenedFromSettings) {
+    cookieSettings.focus();
+    reopenedFromSettings = false;
+  }
+};
+
+const setConsent = choice => {
+  currentConsent = choice;
+  storage.set(consentKey, choice);
+  storage.set(consentDateKey, String(Date.now()));
+  hideBanner();
   if (choice === 'granted') {
     loadAnalytics();
   } else {
@@ -512,20 +581,26 @@ const setConsent = choice => {
   }
 };
 
-consentBanner.querySelector('.consent-accept').addEventListener('click', () => setConsent('granted'));
-consentBanner.querySelector('.consent-decline').addEventListener('click', () => setConsent('denied'));
+consentAccept.addEventListener('click', () => setConsent('granted'));
+consentDecline.addEventListener('click', () => setConsent('denied'));
 cookieSettings.addEventListener('click', () => {
-  consentBanner.hidden = false;
-  cookieSettings.hidden = true;
-  consentBanner.querySelector('.consent-accept').focus();
+  reopenedFromSettings = true;
+  showBanner();
+  consentDecline.focus();
+});
+consentBanner.addEventListener('keydown', event => {
+  // Escape closes the banner only when a choice already exists, so it never counts as consent.
+  if (event.key === 'Escape' && currentConsent) {
+    event.preventDefault();
+    hideBanner();
+  }
 });
 
-const savedConsent = readConsent();
-if (savedConsent === 'granted') {
+if (currentConsent === 'granted') {
   loadAnalytics();
 }
-if (savedConsent) {
+if (currentConsent) {
   cookieSettings.hidden = false;
 } else {
-  consentBanner.hidden = false;
+  showBanner();
 }

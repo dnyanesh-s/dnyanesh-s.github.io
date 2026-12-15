@@ -622,11 +622,15 @@ Quality Engineering • Test Automation • Technical Leadership
 <button class="cookie-settings" type="button" hidden>Cookie settings</button>
 </footer>
 
-<aside class="consent-banner" aria-label="Cookie consent" hidden>
-<p>This site uses Google Analytics cookies to count visits. They are only set if you accept.</p>
+<aside class="consent-banner" role="region" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+<div class="consent-copy">
+<h2 id="consent-title" class="consent-title">Cookies</h2>
+<p id="consent-text">This site uses optional cookies to count visits and see which sections are useful. They are only set if you allow them. You can change your choice anytime under <strong>Cookie settings</strong> at the bottom of the page.</p>
+<p class="consent-status" aria-live="polite" hidden></p>
+</div>
 <div class="consent-actions">
-<button class="btn secondary consent-decline" type="button">Decline</button>
-<button class="btn primary consent-accept" type="button">Accept</button>
+<button class="btn consent-decline" type="button">Decline</button>
+<button class="btn consent-accept" type="button">Allow cookies</button>
 </div>
 </aside>
 

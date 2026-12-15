@@ -1166,44 +1166,95 @@ footer{
   flex-wrap:wrap;
   align-items:center;
   justify-content:space-between;
-  gap:12px 20px;
-  max-width:720px;
+  gap:14px 24px;
+  max-width:760px;
   margin:0 auto;
-  padding:16px 20px;
+  padding:18px 22px;
   border:1px solid var(--line);
+  border-left:4px solid var(--accent);
   border-radius:14px;
   background:var(--card);
   box-shadow:0 12px 40px rgba(2,6,23,.45);
   color:var(--text);
   font-size:.9rem;
+  line-height:1.5;
+  opacity:0;
+  transform:translateY(16px);
+  transition:opacity .25s ease,transform .25s ease;
+}
+
+.consent-banner.is-visible{
+  opacity:1;
+  transform:none;
 }
 
 .consent-banner[hidden],
-.cookie-settings[hidden]{
+.cookie-settings[hidden],
+.consent-status[hidden]{
   display:none;
 }
 
-.consent-banner p{
-  flex:1 1 280px;
+.consent-copy{
+  flex:1 1 320px;
+}
+
+.consent-title{
+  margin:0 0 4px;
+  font-size:1rem;
+  font-weight:700;
+}
+
+.consent-copy p{
+  margin:0;
+}
+
+.consent-status{
+  margin-top:6px !important;
+  color:var(--muted);
+  font-size:.82rem;
 }
 
 .consent-actions{
   display:flex;
+  flex-wrap:wrap;
   gap:10px;
 }
 
+/* Both choices look the same, so declining is as easy as allowing. */
 .consent-actions .btn{
   margin:0;
   padding:10px 20px;
   border:1px solid var(--primary);
+  border-radius:10px;
+  background:transparent;
+  color:var(--text);
   font:inherit;
   font-weight:600;
   cursor:pointer;
+  transition:background .2s ease,color .2s ease;
 }
 
-.consent-actions .secondary{
-  border-color:var(--accent);
-  background:transparent;
+.consent-actions .btn:hover,
+.consent-actions .btn[aria-pressed="true"]{
+  background:var(--primary);
+  color:#fff;
+}
+
+@media(max-width:520px){
+  .consent-banner{
+    right:8px;
+    bottom:8px;
+    left:8px;
+    padding:16px;
+  }
+
+  .consent-actions{
+    width:100%;
+  }
+
+  .consent-actions .btn{
+    flex:1 1 0;
+  }
 }
 
 @media(max-width:380px){
