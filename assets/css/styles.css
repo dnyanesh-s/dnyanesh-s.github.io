@@ -324,10 +324,11 @@ body.light-theme .hero{
 
 .btn{
   display:inline-block;
-  padding:12px 24px;
-  border-radius:10px;
+  padding:9px 18px;
+  border-radius:8px;
   text-decoration:none;
-  margin:8px;
+  margin:6px;
+  font-size:.92rem;
   font-weight:600;
   transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
 }
@@ -884,6 +885,50 @@ footer{
   color:var(--muted);
 }
 
+section.is-collapsible{
+  padding:20px 0;
+}
+
+section.is-collapsible .title{
+  margin-bottom:0;
+}
+
+section.is-collapsible:not(.is-collapsed) .title{
+  margin-bottom:32px;
+}
+
+.section-toggle{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  padding:4px 8px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+}
+
+.section-toggle:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:4px;
+}
+
+.section-toggle-icon{
+  display:inline-block;
+  font-size:.7em;
+  transition:transform .2s ease;
+}
+
+section.is-collapsed .section-toggle-icon{
+  transform:rotate(-90deg);
+}
+
+section.is-collapsed .section-body{
+  display:none;
+}
+
 .js section:not(.hero) > .container{
   opacity:0;
   transform:translateY(24px);
@@ -1054,9 +1099,9 @@ footer{
     }
 
     .buttons .btn{
-      display:block;
-      margin:10px auto;
-      width:min(100%,280px);
+      margin:5px 4px;
+      padding:8px 14px;
+      font-size:.88rem;
     }
 }
 
@@ -1125,12 +1170,11 @@ footer{
 }
 
 @media(max-width:768px){
-  .share{
-    display:block;
-  }
-
   .share-menu{
-    width:min(100%,280px);
+    right:0;
+    left:auto;
+    width:min(100vw - 32px,220px);
+    transform:none;
   }
 }
 

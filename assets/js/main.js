@@ -8,6 +8,57 @@ const sections = sectionLinks
   .map(link => document.querySelector(link.getAttribute('href')))
   .filter(Boolean);
 
+const setSectionOpen = (section, isOpen) => {
+  const toggle = section.querySelector('.section-toggle');
+  if (!toggle) return;
+  section.classList.toggle('is-collapsed', !isOpen);
+  toggle.setAttribute('aria-expanded', String(isOpen));
+};
+
+document.querySelectorAll('section[id]:not(.hero)').forEach(section => {
+  const container = section.querySelector(':scope > .container');
+  const title = container?.querySelector(':scope > .title');
+  if (!title) return;
+
+  const body = document.createElement('div');
+  body.className = 'section-body';
+  body.id = `${section.id}-body`;
+  while (title.nextSibling) body.appendChild(title.nextSibling);
+  container.appendChild(body);
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'section-toggle';
+  toggle.setAttribute('aria-controls', body.id);
+  toggle.innerHTML = '<span></span><span class="section-toggle-icon" aria-hidden="true">⌄</span>';
+  toggle.firstChild.textContent = title.textContent;
+  title.textContent = '';
+  title.appendChild(toggle);
+
+  section.classList.add('is-collapsible');
+  setSectionOpen(section, false);
+  toggle.addEventListener('click', () => {
+    setSectionOpen(section, section.classList.contains('is-collapsed'));
+  });
+});
+
+const openSectionFromHash = hash => {
+  if (!hash || hash.length < 2) return;
+  const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+  const section = target?.closest('section.is-collapsible');
+  if (section) setSectionOpen(section, true);
+};
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link) openSectionFromHash(link.getAttribute('href'));
+});
+window.addEventListener('hashchange', () => openSectionFromHash(window.location.hash));
+if (window.location.hash) {
+  openSectionFromHash(window.location.hash);
+  document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView();
+}
+
 menuToggle.addEventListener('click', () => {
   const isOpen = navLinks.classList.toggle('is-open');
   menuToggle.setAttribute('aria-expanded', String(isOpen));
@@ -46,6 +97,8 @@ document.addEventListener('keydown', event => {
 
   if (event.key === '/') {
     event.preventDefault();
+    const skillsSection = document.querySelector('#skills');
+    if (skillsSection) setSectionOpen(skillsSection, true);
     skillSearch?.scrollIntoView({behavior:'smooth', block:'center'});
     skillSearch?.focus({preventScroll:true});
   }
