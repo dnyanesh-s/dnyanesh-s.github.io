@@ -338,6 +338,23 @@ body.light-theme .hero{
   box-shadow:0 12px 28px rgba(2,6,23,.35);
 }
 
+.buttons .btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  border-radius:999px;
+  margin:4px;
+  font-size:.8rem;
+  line-height:1.2;
+}
+
+.btn-icon{
+  width:14px;
+  height:14px;
+  flex:none;
+}
+
 .primary{
   background:var(--primary);
   color:white;
@@ -1099,9 +1116,7 @@ section.is-collapsed .section-body{
     }
 
     .buttons .btn{
-      margin:5px 4px;
-      padding:8px 14px;
-      font-size:.88rem;
+      margin:4px 3px;
     }
 }
 
