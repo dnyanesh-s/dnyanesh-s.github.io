@@ -24,7 +24,7 @@ jobs:
           node-version: 22
 
       - name: Lint HTML
-        run: npx --yes html-validate@9.7.1 index.html
+        run: npx --yes html-validate@9.7.1 index.html fi/index.html
 
   links:
     name: Link check
@@ -37,7 +37,7 @@ jobs:
       - name: Check links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --verbose --no-progress --root-dir ${{ github.workspace }} --exclude '^mailto:' --exclude '^tel:' --exclude '^https://www\.linkedin\.com/' './**/*.html'
+          args: --verbose --no-progress --root-dir ${{ github.workspace }} --remap 'https://dnyanesh-s\.github\.io/ file://${{ github.workspace }}/' --exclude '^mailto:' --exclude '^tel:' --exclude '^https://www\.linkedin\.com/' './**/*.html'
           fail: true
 
   javascript:

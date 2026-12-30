@@ -16,6 +16,7 @@ Personal portfolio website for Dnyaneshwar Suryawanshi, Team Lead and Senior Tes
 - Education and certifications
 - Blog links and contact details
 - Downloadable resume
+- Finnish summary page at `/fi/`
 
 ## Installation and Local Development
 
@@ -38,7 +39,7 @@ Then visit <http://localhost:8000>.
 To run the same checks used by GitHub Actions locally, use the commands below:
 
 ```bash
-npx --yes html-validate@9.7.1 index.html
+npx --yes html-validate@9.7.1 index.html fi/index.html
 npx --yes stylelint@16.11.0 "assets/css/**/*.css"
 npx --yes markdownlint-cli2@0.17.2 "**/*.md"
 ```
@@ -47,7 +48,7 @@ npx --yes markdownlint-cli2@0.17.2 "**/*.md"
 
 GitHub Actions runs on pull requests to `main` and direct pushes to `main`.
 
-- **HTML lint:** Validates `index.html` with `html-validate`.
+- **HTML lint:** Validates `index.html` and `fi/index.html` with `html-validate`.
 - **Link check:** Validates links in all HTML files with Lychee.
 - **JavaScript lint:** Checks browser JavaScript for undefined and unused variables with ESLint.
 - **CSS lint:** Checks CSS syntax and duplicate declarations with Stylelint.
