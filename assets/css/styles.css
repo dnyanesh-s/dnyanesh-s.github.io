@@ -1330,3 +1330,7 @@ section.is-collapsed .section-body{
     transition-duration:.01ms !important;
   }
 }
+
+footer a{
+  color:var(--accent);
+}
